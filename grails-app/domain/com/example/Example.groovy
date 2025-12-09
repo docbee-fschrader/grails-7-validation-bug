@@ -1,10 +1,8 @@
 package com.example
 
-class Child {
+class Example {
 
     String text
-
-    static belongsTo = [parent: Parent]
 
     static constraints = {
         text validator: { val, obj ->

@@ -9,28 +9,20 @@ import grails.testing.mixin.integration.Integration
 @Integration
 class DemoSpec extends ContainerGebSpec {
 
-    void 'create child without grails validation'() {
-        when: 'create parent'
-        Parent.withNewTransaction {
-            Parent parent = new Parent()
-            parent.text = 'parent'
-            parent.save()
-            Child child = new Child()
-            child.text = 'invalid' // this would fail grails validation
-            child.parent = parent
-            child.save(validate: false) // skip grails validation (this works, grails validation is skipped)
-        } // at the end of the transaction the grails validation is executed and fails for child
+    void 'create domain without grails validation'() {
+        when: 'create domain'
+        Example.withNewTransaction {
+            Example example = new Example()
+            example.text = 'invalid' // this would fail grails validation
+            example.save(validate: false)// skip grails validation (this works, grails validation is skipped)
+        } // when the transaction is flushed the grails validation is executed and fails
 
         and: 'query count'
-        int parentCount = Parent.withNewTransaction {
-            Parent.count()
-        }
-        int childCount = Child.withNewTransaction {
-            Child.count()
+        int count = Example.withNewTransaction {
+            Example.count()
         }
 
-        then: 'there is one parent and one child'
-        parentCount == 1
-        childCount == 1 // this fails, because the grails validation is executed at the end of the transaction
+        then: 'domain was created'
+        count == 1 // this fails, because the grails validation is executed on flush
     }
 }
